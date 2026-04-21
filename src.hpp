@@ -76,31 +76,27 @@ public:
 
     // Arithmetic operators (return new fraction)
     fraction operator+(const fraction &other) const {
-        // (a/b) + (c/d) = (a*(d/g1) + c*(b/g2)) / lcm where cross-cancel
-        _Tp a = num, b = den, c = other.num, d = other.den;
-        // Reduce before multiply to avoid overflow
-        _Tp g1 = gcd(a, d);
-        if (g1 != _Tp()) { a /= g1; d /= g1; }
-        _Tp g2 = gcd(c, b);
-        if (g2 != _Tp()) { c /= g2; b /= g2; }
-        // Now denominator is b*d, numerator is a*d + c*b
+        // Use gcd of denominators to limit intermediate overflow
+        _Tp b = den, d = other.den;
+        _Tp g = gcd(b, d);
+        _Tp lb = b / g;           // lcm = (b/g) * d
+        _Tp rd = d / g;
         fraction res;
-        res.num = a * d + c * b;
-        res.den = b * d;
+        res.num = num * rd + other.num * lb;
+        res.den = lb * d;         // equal to b * rd
         if (res.den == _Tp()) throw divided_by_zero();
         res.normalize();
         return res;
     }
 
     fraction operator-(const fraction &other) const {
-        _Tp a = num, b = den, c = other.num, d = other.den;
-        _Tp g1 = gcd(a, d);
-        if (g1 != _Tp()) { a /= g1; d /= g1; }
-        _Tp g2 = gcd(c, b);
-        if (g2 != _Tp()) { c /= g2; b /= g2; }
+        _Tp b = den, d = other.den;
+        _Tp g = gcd(b, d);
+        _Tp lb = b / g;
+        _Tp rd = d / g;
         fraction res;
-        res.num = a * d - c * b;
-        res.den = b * d;
+        res.num = num * rd - other.num * lb;
+        res.den = lb * d;
         if (res.den == _Tp()) throw divided_by_zero();
         res.normalize();
         return res;
@@ -186,4 +182,3 @@ public:
         return os;
     }
 };
-
